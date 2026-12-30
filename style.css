@@ -30,32 +30,41 @@
   --shadow: 0 1px 3px rgb(11 16 32 / 0.06), 0 8px 28px -4px rgb(11 16 32 / 0.16);
   --top: 64px;
   --thumb: #ffffff;
+  --card-panel: var(--panel);
+  --card-line: var(--line);
+  --card-muted: var(--muted);
   --side: max(clamp(16px, 4.4vw, 64px), (100vw - 1320px) / 2);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --ground: #10141f;
-    --card: #191f2e;
+    --card: #2b3763;
     --panel: #262e41;
     --text: #edf0f8;
     --muted: #a5aec5;
     --line: #2f3850;
     --accent: #8ea6ff;
-    --thumb: #46516e;
+    --thumb: #5c6ca6;
+    --card-panel: #3a487a;
+    --card-line: #48578c;
+    --card-muted: #bcc6e2;
     --shadow: 0 0 0 1px rgb(255 255 255 / 0.07), 0 8px 28px -4px rgb(0 0 0 / 0.5);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --ground: #10141f;
-  --card: #191f2e;
+  --card: #2b3763;
   --panel: #262e41;
   --text: #edf0f8;
   --muted: #a5aec5;
   --line: #2f3850;
   --accent: #8ea6ff;
-  --thumb: #46516e;
+  --thumb: #5c6ca6;
+  --card-panel: #3a487a;
+  --card-line: #48578c;
+  --card-muted: #bcc6e2;
   --shadow: 0 0 0 1px rgb(255 255 255 / 0.07), 0 8px 28px -4px rgb(0 0 0 / 0.5);
 }
 
@@ -532,8 +541,13 @@ header nav a:hover {
   color: var(--muted);
   font-size: 20px;
 }
-/* One card for the whole story. It stays where it is, and only its sheets change. */
+/* One card for the whole story. It stays where it is, and only its sheets change.
+   At night it is bluer and lighter than the blocks of the town, which have its shape. */
 .card {
+  --panel: var(--card-panel);
+  --line: var(--card-line);
+  --muted: var(--card-muted);
+
   position: absolute;
   left: var(--side);
   width: 400px;
@@ -672,20 +686,24 @@ header nav a:hover {
 }
 .answers {
   display: grid;
-  height: 180px;
+  height: 192px;
   align-content: start;
-  margin: 8px -12px -8px;
+  margin-top: 10px;
+  gap: 6px;
 }
 .answers button {
   display: flex;
   height: 60px;
   align-items: center;
-  padding: 0 12px;
+  padding: 0 10px;
   border-radius: 12px;
   gap: 12px;
   text-align: left;
+  transition: background-color 140ms;
 }
-.answers button:hover,
+.answers button:hover {
+  background: color-mix(in srgb, var(--panel) 50%, transparent);
+}
 .answers button[aria-pressed="true"] {
   background: var(--panel);
 }
@@ -703,7 +721,7 @@ header nav a:hover {
   font-size: 14px;
 }
 .answers p {
-  padding: 16px 12px;
+  padding: 16px 14px;
   color: var(--muted);
 }
 .address {
@@ -898,8 +916,7 @@ header nav a:hover {
     margin-top: 14px;
   }
   .answers {
-    height: 120px;
-    margin-bottom: -4px;
+    height: 126px;
   }
   .answers button:nth-child(n + 3) {
     display: none;
