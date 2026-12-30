@@ -2845,7 +2845,11 @@ route.coordinates      // the line to draw`,
 	var full = part(".full");
 	var loading = part("#loading");
 	var detail = part("#detail");
+	var cause = part("#cause");
 	var again = part("#again");
+	/** Milliseconds of silence: before the first word of the map, and between two of its files. */
+	var SILENCE = 4e3;
+	var STALL = 12e4;
 	var frame;
 	var origin = {
 		x: 0,
@@ -2872,18 +2876,21 @@ route.coordinates      // the line to draw`,
 		full.style.transform = `translateY(${(100 - share * 100).toFixed(1)}%)`;
 		loading.textContent = share > 0 ? `${say("loading")}, ${Math.round(share * 100)} %` : say("loading");
 	}
-	function fail() {
+	/** `reason` is for whoever has to find out why: a file and what happened to it. */
+	function fail(reason) {
 		clearTimeout(watch);
 		frame?.remove();
 		frame = void 0;
 		loading.textContent = say("failed");
 		detail.textContent = say("failedDetail");
+		cause.textContent = reason;
 		again.hidden = false;
 	}
 	function load() {
 		again.hidden = true;
 		fill(0);
 		detail.textContent = say("detail");
+		cause.textContent = "";
 		frame?.remove();
 		frame = document.createElement("iframe");
 		frame.title = dialog.getAttribute("aria-label") ?? "";
@@ -2895,7 +2902,7 @@ route.coordinates      // the line to draw`,
 		light ??= noGraphics();
 		frame.src = light ? "./map/flat.html" : "./map/index.html";
 		frame.addEventListener("load", () => {
-			if (!frame?.dataset.heard) watch = window.setTimeout(fail, 4e3);
+			if (frame?.dataset.heard === void 0) watch = window.setTimeout(() => fail("map: no answer"), SILENCE);
 		});
 		dialog.append(frame);
 	}
@@ -2948,15 +2955,17 @@ route.coordinates      // the line to draw`,
 		if (!frame || source !== frame.contentWindow || !data?.wimogo) return;
 		frame.dataset.heard = "";
 		clearTimeout(watch);
-		if (data.wimogo === "progress") fill(data.share * .92);
-		else if (data.wimogo === "ready") {
+		if (data.wimogo === "progress") {
+			fill(data.share * .92);
+			if (data.share < 1) watch = window.setTimeout(() => fail("map: files too slow"), STALL);
+		} else if (data.wimogo === "ready") {
 			fill(1);
 			show$1(frame);
 		} else if (data.wimogo === "failed") {
 			if (data.graphics && !light) {
 				light = true;
 				load();
-			} else fail();
+			} else fail(data.reason);
 		} else if (data.wimogo === "close") close();
 	});
 	dialog.addEventListener("cancel", (event) => {

@@ -16272,6 +16272,25 @@ PROPERTYCHANGE: "propertychange" };
 			]), tools(map, () => place.at, language)]
 		});
 	}
+	// src/files.ts
+	/** Fetches the files beside the page, also on a network that loses or refuses one now and then. */
+	/** Milliseconds before a file is asked for again. */
+	var PAUSES = [600, 1800];
+	/** `read` takes the answer. When it fails too, the file is asked for again. */
+	async function getFile(url, read) {
+		for (let turn = 0;; turn++) try {
+			const response = await fetch(url, turn > 0 ? { cache: "reload" } : {});
+			if (!response.ok) throw new Error(String(response.status));
+			return await read(response);
+		} catch (error) {
+			const pause = PAUSES[turn];
+			if (pause === void 0) {
+				const name = String(url).split("/").at(-1);
+				throw new Error(`${name}: ${error instanceof Error ? error.message : error}`);
+			}
+			await new Promise((done) => setTimeout(done, pause));
+		}
+	}
 	// ../../node_modules/.pnpm/ol@10.11.0/node_modules/ol/CollectionEventType.js
 	/**
 	* @module ol/CollectionEventType
@@ -29968,22 +29987,21 @@ PROPERTYCHANGE: "propertychange" };
 	* `progress` goes from 0 to 1. The cities follow when the map asks for them, except `first`.
 	*/
 	async function openPack(base, progress, first) {
-		const index = await (await fetch(`${base}/index.json`)).json();
+		const index = await getFile(`${base}/index.json`, (r) => r.json());
 		const files = /* @__PURE__ */ new Map();
 		const arrived = /* @__PURE__ */ new Map();
-		async function download({ file }) {
-			const response = await fetch(`${base}/${file}`);
-			if (!response.ok || !response.body) throw new Error(`${file}: ${response.status}`);
+		const download = ({ file }) => getFile(`${base}/${file}`, async ({ body }) => {
+			if (!body) throw new Error("empty");
 			const chunks = [];
 			let size = 0;
-			for await (const chunk of read(response.body)) {
+			for await (const chunk of read(body)) {
 				chunks.push(chunk);
 				size += chunk.length;
 				arrived.set(file, size);
 				report();
 			}
 			return new Map(JSON.parse(await new Blob(chunks).text()));
-		}
+		});
 		function load(part) {
 			let records = files.get(part.file);
 			if (!records) {
@@ -30328,10 +30346,14 @@ PROPERTYCHANGE: "propertychange" };
 	/** The last zoom that the pack holds for the whole region. */
 	var FAR = 7;
 	async function start() {
+		tell({
+			wimogo: "progress",
+			share: 0
+		});
 		applyTheme(state.theme);
 		document.documentElement.lang = state.language;
 		if (!state.view) throw new Error("The region has no test view");
-		const bytes = async (url) => (await fetch(new URL(url, document.baseURI))).arrayBuffer();
+		const bytes = (url) => getFile(new URL(url, document.baseURI), (response) => response.arrayBuffer());
 		const weights = [
 			[400, WimogoSans_Regular_default],
 			[500, WimogoSans_Medium_default],
@@ -30586,9 +30608,13 @@ PROPERTYCHANGE: "propertychange" };
 	}
 	function fail(error) {
 		const message = element("#message");
-		message.textContent = error instanceof Error ? error.message : String(error);
+		const reason = error instanceof Error ? error.message : String(error);
+		message.textContent = reason;
 		message.hidden = false;
-		tell({ wimogo: "failed" });
+		tell({
+			wimogo: "failed",
+			reason
+		});
 		console.error(error);
 	}
 	start().catch(fail);

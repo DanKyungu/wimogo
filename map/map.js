@@ -44010,6 +44010,25 @@ ${o.prelude.vertexSource}`,
 			redraw: () => show?.()
 		};
 	}
+	// src/files.ts
+	/** Fetches the files beside the page, also on a network that loses or refuses one now and then. */
+	/** Milliseconds before a file is asked for again. */
+	var PAUSES = [600, 1800];
+	/** `read` takes the answer. When it fails too, the file is asked for again. */
+	async function getFile(url, read) {
+		for (let turn = 0;; turn++) try {
+			const response = await fetch(url, turn > 0 ? { cache: "reload" } : {});
+			if (!response.ok) throw new Error(String(response.status));
+			return await read(response);
+		} catch (error) {
+			const pause = PAUSES[turn];
+			if (pause === void 0) {
+				const name = String(url).split("/").at(-1);
+				throw new Error(`${name}: ${error instanceof Error ? error.message : error}`);
+			}
+			await new Promise((done) => setTimeout(done, pause));
+		}
+	}
 	// ../../pipeline/src/pack-format.ts
 	/** The area that holds a tile, if any does. */
 	function areaOf(index, zoom, x, y) {
@@ -44037,22 +44056,21 @@ ${o.prelude.vertexSource}`,
 	* `progress` goes from 0 to 1. The cities follow when the map asks for them, except `first`.
 	*/
 	async function openPack(base, progress, first) {
-		const index = await (await fetch(`${base}/index.json`)).json();
+		const index = await getFile(`${base}/index.json`, (r) => r.json());
 		const files = /* @__PURE__ */ new Map();
 		const arrived = /* @__PURE__ */ new Map();
-		async function download({ file }) {
-			const response = await fetch(`${base}/${file}`);
-			if (!response.ok || !response.body) throw new Error(`${file}: ${response.status}`);
+		const download = ({ file }) => getFile(`${base}/${file}`, async ({ body }) => {
+			if (!body) throw new Error("empty");
 			const chunks = [];
 			let size = 0;
-			for await (const chunk of read(response.body)) {
+			for await (const chunk of read(body)) {
 				chunks.push(chunk);
 				size += chunk.length;
 				arrived.set(file, size);
 				report();
 			}
 			return new Map(JSON.parse(await new Blob(chunks).text()));
-		}
+		});
 		function load(part) {
 			let records = files.get(part.file);
 			if (!records) {
@@ -45489,7 +45507,7 @@ ${o.prelude.vertexSource}`,
 	/** The map files of the local CDN, or of the pack that a website build carries. */
 	async function connect() {
 		{
-			const code = await (await fetch(new URL(maplibre_gl_worker_default, document.baseURI))).blob();
+			const code = await getFile(new URL(maplibre_gl_worker_default, document.baseURI), (r) => r.blob());
 			HE(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
 			const pack = await openPack(new URL("pack", document.baseURI).href, (share) => tell({
 				wimogo: "progress",
@@ -45501,6 +45519,10 @@ ${o.prelude.vertexSource}`,
 		}
 	}
 	async function start() {
+		tell({
+			wimogo: "progress",
+			share: 0
+		});
 		applyTheme(state.theme);
 		document.documentElement.lang = state.language;
 		document.body.classList.toggle("static", isStatic);
@@ -45882,11 +45904,14 @@ ${o.prelude.vertexSource}`,
 		back.addEventListener("click", () => tell({ wimogo: "close" }));
 	}
 	start().catch((error) => {
+		const graphics = error instanceof Error && error.name === "GPUInitializationError";
+		const reason = error instanceof Error ? error.message : String(error);
 		tell({
 			wimogo: "failed",
-			graphics: error instanceof Error && error.name === "GPUInitializationError"
+			reason,
+			graphics
 		});
 		console.error(error);
-		showMessage(error instanceof Error ? error.message : String(error));
+		showMessage(reason);
 	});
 })();
