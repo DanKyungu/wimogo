@@ -968,6 +968,15 @@ header nav a:hover {
   clip-path: inset(-10% -10% -10% -5%);
   color: color-mix(in srgb, #fff 64%, var(--cobalt));
 }
+/* In the name each o is a sail, as in the logo. It takes the place of the o of the font. */
+.opening .o {
+  overflow: visible;
+  width: 0.542em;
+  height: 0.542em;
+  margin: 0 -0.007em 0 0.028em;
+  vertical-align: -0.007em;
+  fill: currentColor;
+}
 .opening s {
   position: relative;
   z-index: 1;
@@ -975,7 +984,7 @@ header nav a:hover {
   height: 0.64em;
   margin-left: 0.22em;
 }
-.opening svg {
+.opening s svg {
   display: block;
   overflow: visible;
   fill: #fff;
@@ -983,12 +992,12 @@ header nav a:hover {
   transition: transform 1.15s var(--lively-ease) calc(var(--wait, 0ms) + 380ms);
 }
 /* An edge in the colour of the ground, for the moment when the sail passes the letters. */
-.opening path {
+.opening s path {
   paint-order: stroke;
   stroke: var(--cobalt);
   stroke-width: 12;
 }
-.opening circle {
+.opening s circle {
   fill: var(--cobalt);
   transform-origin: 50px 50px;
   transition: transform var(--lively-ms) var(--lively-ease) calc(var(--wait, 0ms) + 720ms);
@@ -1000,10 +1009,10 @@ header nav a:hover {
   clip-path: inset(-10% 100% -10% -5%);
   opacity: 0;
 }
-.opening.shut svg {
+.opening.shut s svg {
   transform: none;
 }
-.opening.shut circle {
+.opening.shut s circle {
   transform: scale(0);
 }
 /* While the letters are pushed together, nobody should see them travel. */

@@ -670,14 +670,11 @@ button {
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
   padding: 0 4px 0 8px;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
 }
 .logo {
-  width: 18px;
+  overflow: visible;
+  height: 18px;
   fill: currentColor;
 }
 
