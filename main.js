@@ -1,4 +1,10 @@
 (function() {
+	// src/assets/app-guide-en.webp
+	var app_guide_en_default = new URL("assets/app-guide-en.webp", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
+	// src/assets/app-home-en.webp
+	var app_home_en_default = new URL("assets/app-home-en.webp", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
+	// src/assets/app-trip-en.webp
+	var app_trip_en_default = new URL("assets/app-trip-en.webp", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
 	// ../../design/icons/bank.svg?raw
 	var bank_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\">\n  <path fill-rule=\"evenodd\" d=\"M8 1.2l6.6 3.7v1.6H1.4V4.9zM2.8 7.7h2v4.1h-2zM7 7.7h2v4.1H7zM11.2 7.7h2v4.1h-2zM1.4 12.9h13.2v1.7H1.4z\"/>\n</svg>\n";
 	// ../../design/icons/cafe.svg?raw
@@ -24,13 +30,20 @@
 	// ../../design/icons/train.svg?raw
 	var train_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\">\n  <path fill-rule=\"evenodd\" d=\"M4.9 1.2h6.2a2.2 2.2 0 0 1 2.2 2.2v6.2a2 2 0 0 1-2 2H4.7a2 2 0 0 1-2-2V3.4a2.2 2.2 0 0 1 2.2-2.2zM4.2 3.4v3h3.15v-3zM8.65 3.4v3h3.15v-3zM5.2 8.1a.95.95 0 1 0 0 1.9.95.95 0 0 0 0-1.9zM10.8 8.1a.95.95 0 1 0 0 1.9.95.95 0 0 0 0-1.9z\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4.9 12.7l-1.3 1.9M11.1 12.7l1.3 1.900\"/>\n</svg>\n";
 	var design_tokens_default = {
-		attribution: [{
-			"text": "© OpenStreetMap contributors",
-			"url": "https://www.openstreetmap.org/copyright"
-		}, {
-			"text": "© OpenMapTiles",
-			"url": "https://openmaptiles.org/"
-		}],
+		attribution: [
+			{
+				"text": "© Wimogo",
+				"url": "https://dankyungu.github.io/wimogo/"
+			},
+			{
+				"text": "© OpenStreetMap contributors",
+				"url": "https://www.openstreetmap.org/copyright"
+			},
+			{
+				"text": "© OpenMapTiles",
+				"url": "https://openmaptiles.org/"
+			}
+		],
 		font: {
 			"regular": "WimogoSans-Regular",
 			"medium": "WimogoSans-Medium",
@@ -1233,7 +1246,7 @@
 	];
 	var TURN$1 = 44;
 	/** From the market to the house: along the streets, with round corners. */
-	var trip$1 = (() => {
+	var trip = (() => {
 		let d = `M${STOPS[0]}`;
 		for (let i = 1; i < STOPS.length - 1; i++) {
 			const [a, b, c] = STOPS.slice(i - 1, i + 2);
@@ -1254,7 +1267,7 @@
 		let x = 0;
 		let y = 0;
 		for (let k = -6; k <= 6; k++) {
-			const p = along(trip$1, share + k * .011);
+			const p = along(trip, share + k * .011);
 			x += p.x / 13;
 			y += p.y / 13;
 		}
@@ -1264,8 +1277,8 @@
 		};
 	}
 	function heading(share, reach) {
-		const a = along(trip$1, share - reach);
-		const b = along(trip$1, share + reach);
+		const a = along(trip, share - reach);
+		const b = along(trip, share + reach);
 		return Math.atan2(b.y - a.y, b.x - a.x);
 	}
 	/** The best view of the whole trip in a room, with the map turned between two angles. */
@@ -1279,8 +1292,8 @@
 		for (let lean = least; lean <= most + .001; lean += .05) {
 			const cos = Math.cos(lean);
 			const sin = Math.sin(lean);
-			const xs = trip$1.points.map((p) => cos * p.x - sin * p.y);
-			const ys = trip$1.points.map((p) => sin * p.x + cos * p.y);
+			const xs = trip.points.map((p) => cos * p.x - sin * p.y);
+			const ys = trip.points.map((p) => sin * p.x + cos * p.y);
 			const [left, right] = [Math.min(...xs), Math.max(...xs)];
 			const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
 			const zoom = Math.min(room.width / (right - left), room.height / (bottom - top));
@@ -1534,7 +1547,7 @@
 		ctx.restore();
 	}
 	/** The route from one share of the trip to another. On foot it is a row of dots. */
-	function drawRoute(ctx, camera, from, to, { width, dotted = false }, line = trip$1) {
+	function drawRoute(ctx, camera, from, to, { width, dotted = false }, line = trip) {
 		if (to <= from) return;
 		const last = line.points.length - 1;
 		ctx.beginPath();
@@ -1559,7 +1572,7 @@
 	/** The traveller: a small sail whose corner points forward. `rings` spread on arrival. */
 	function drawTraveller(ctx, camera, share, size, colour, rings = 0) {
 		if (size <= 1) return;
-		const at = project(camera, along(trip$1, share));
+		const at = project(camera, along(trip, share));
 		if (rings > 0 && rings < 1) {
 			ctx.save();
 			ctx.fillStyle = COBALT;
@@ -2254,7 +2267,7 @@ route.coordinates      // the line to draw`,
 			};
 			const lean = -.1 + .26 * heading(ridden, .09);
 			const calm = followed(ridden);
-			const exact = along(trip$1, ridden);
+			const exact = along(trip, ridden);
 			const settle = smooth(part$1(ridden, .8, .2));
 			return {
 				x: mix(calm.x, exact.x, settle),
@@ -2691,6 +2704,7 @@ route.coordinates      // the line to draw`,
 	*/
 	var english = {
 		home: "Wimogo Maps, top of the page",
+		app: "The app",
 		how: "How it works",
 		open: "Free and open",
 		developers: "Developers",
@@ -2701,6 +2715,7 @@ route.coordinates      // the line to draw`,
 		lead: "Wimogo Maps turns OpenStreetMap into a clear, colourful map, with place search and routes. It starts in DR\xA0Congo.",
 		map: "Open the map",
 		explore: "Explore Lubumbashi",
+		seeApp: "Discover the app",
 		steps: "Steps",
 		find: "Find a place",
 		findText: "Type a few letters. The answers near the map come first, and the camera flies there.",
@@ -2723,6 +2738,15 @@ route.coordinates      // the line to draw`,
 		light: "Style of the map",
 		day: "Day",
 		night: "Night",
+		pocket: "Wimogo Maps, in your pocket.",
+		pocketText: "Find a place, compare the ways there, and let the app guide you. It is coming to iPhone and Android soon.",
+		soon: "Soon on",
+		shot1: "The city, even offline",
+		shot1Text: "The maps and places of Kinshasa, Lubumbashi and Kolwezi are already in the app. Only a new route needs a connection.",
+		shot2: "Several ways to choose from",
+		shot2Text: "By motorbike, car or bicycle, or on foot: compare the times, then go.",
+		shot3: "A voice that guides you",
+		shot3Text: "Every turn is spoken aloud and drawn on the road, by day and by night.",
 		name: "Wimogo, for “World in motion, go”",
 		nameText: "The name says what the map does: the world in motion, and you on your way.",
 		places: "The places people look for come first.",
@@ -2753,20 +2777,20 @@ route.coordinates      // the line to draw`,
 		contract: "One contract",
 		contractText: "The API and both SDKs are tested against the same answers.",
 		today: "Where Wimogo is today",
-		todayText: "Wimogo Maps is in development. The SDKs are not released yet.",
+		todayText: "Wimogo Maps is in development. The app and the SDKs are not released yet.",
 		stop1: "The map",
 		stop1Text: "Two styles, and the tiles of all DR\xA0Congo.",
 		stop2: "Search and routes",
 		stop2Text: "Places, addresses and four ways to travel, behind one API.",
 		stop3: "iPhone and Android",
-		stop3Text: "Search and routes pass their tests. The map views are next, on real phones.",
+		stop3Text: "The Wimogo Maps app already runs on real phones. Tests on the road and the stores are next.",
 		stop4Text: "Live tracking, groups of markers and areas to keep offline, in a first delivery app.",
 		stop5: "Web and world",
 		stop5Text: "A web SDK, then more countries.",
 		first: "First DR\xA0Congo,",
 		then: "then the world.",
 		worldText: "OpenStreetMap covers the whole planet. Wimogo starts with one country, gets it right, then moves on to the next.",
-		creditMap: "Map © OpenStreetMap contributors. Tile schema © OpenMapTiles. Globe: Natural Earth.",
+		creditMap: "Map design © Wimogo. Map data © OpenStreetMap contributors. Tile schema © OpenMapTiles. Globe: Natural Earth.",
 		creditFont: "Wimogo Sans is made from Onest, under the SIL Open Font License.",
 		window: "The Wimogo map",
 		again: "Try again",
@@ -3729,7 +3753,7 @@ route.coordinates      // the line to draw`,
 	function choose(group, chosen) {
 		for (const button of group.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button === chosen));
 	}
-	var trip = 9;
+	var minutes = 9;
 	var left = -1;
 	var address = addressAt(HOME$1);
 	function showAddress() {
@@ -3737,7 +3761,7 @@ route.coordinates      // the line to draw`,
 		get("#near").textContent = language() === "fr" ? address.near.near : `near ${address.near.name}`;
 	}
 	function showRide(share) {
-		get("#left").textContent = share < 1 ? `${Math.ceil(trip * (1 - share))} min` : say("arrived");
+		get("#left").textContent = share < 1 ? `${Math.ceil(minutes * (1 - share))} min` : say("arrived");
 		get("#state").textContent = say(share < 1 ? "underWay" : "delivered");
 		get("#done").style.transform = `scaleX(${share})`;
 		get("#rider").style.left = `${share * 100}%`;
@@ -3807,10 +3831,10 @@ route.coordinates      // the line to draw`,
 	var ways = get("#ways");
 	for (const button of ways.querySelectorAll("button")) button.addEventListener("click", () => {
 		choose(ways, button);
-		trip = Number(button.dataset.minutes);
+		minutes = Number(button.dataset.minutes);
 		left = -1;
-		get("#minutes").textContent = `${trip} min`;
-		story.travel(trip === 40);
+		get("#minutes").textContent = `${minutes} min`;
+		story.travel(minutes === 40);
 	});
 	openName(get(".opening"));
 	var wall = get(".wall");
@@ -3828,7 +3852,7 @@ route.coordinates      // the line to draw`,
 			seen.unobserve(target);
 		}
 	}, { threshold: .35 });
-	for (const picture of all(".printer, .pieces, .progress ol")) seen.observe(picture);
+	for (const picture of all(".shots li, .printer, .pieces, .progress ol")) seen.observe(picture);
 	for (const row of all(".parts > div")) {
 		const piece = get(`.pieces [data-piece="${row.dataset.piece}"]`);
 		row.addEventListener("pointerenter", () => piece.classList.add("out"));
@@ -3899,9 +3923,26 @@ route.coordinates      // the line to draw`,
 	for (const button of gates) if (!button.closest(".card")) gatesInView.observe(button);
 	runWorld(get(".world"));
 	var switches = all("[data-language]");
+	/** The pictures of the app, in the language of the page. The French ones stand in the page. */
+	var shots = all("[data-shot]").map((image) => ({
+		image,
+		french: image.src
+	}));
+	var inEnglish = {
+		home: app_home_en_default,
+		trip: app_trip_en_default,
+		guide: app_guide_en_default
+	};
+	function showShots() {
+		for (const { image, french } of shots) {
+			const source = language() === "fr" ? french : inEnglish[image.dataset.shot ?? ""] ?? french;
+			if (image.src !== source) image.src = source;
+		}
+	}
 	function turnTo(next) {
 		speak(next);
 		for (const button of switches) button.setAttribute("aria-pressed", String(button.dataset.language === next));
+		showShots();
 		showAddress();
 		if (left >= 0) showRide(left);
 		namePause();

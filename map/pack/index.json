@@ -1,5 +1,5 @@
 {
-  "build": "cd-20261229",
+  "build": "cd-20270101",
   "bounds": [
     12.1,
     -13.5,
@@ -159,7 +159,7 @@
         ]
       },
       "file": "lubumbashi.json",
-      "bytes": 5082909
+      "bytes": 5082945
     },
     {
       "id": "kinshasa",
@@ -208,7 +208,7 @@
         ]
       },
       "file": "kinshasa.json",
-      "bytes": 5776319
+      "bytes": 5776395
     }
   ],
   "glyphs": {

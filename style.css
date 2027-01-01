@@ -929,6 +929,135 @@ header nav a:hover {
   }
 }
 
+/* ---------- The app ---------- */
+
+.app {
+  overflow: clip;
+  padding: clamp(80px, 9vw, 130px) 0 clamp(80px, 10vw, 140px);
+}
+.offer {
+  display: grid;
+  align-items: end;
+  gap: 32px 6%;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.offer h2 {
+  max-width: 11em;
+  font-size: clamp(40px, 5.4vw, 72px);
+}
+.offer h2 + p {
+  max-width: 30em;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 19px;
+}
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.store {
+  display: flex;
+  height: 72px;
+  align-items: center;
+  padding: 0 26px 0 14px;
+  border-radius: 20px;
+  background: var(--text);
+  color: var(--ground);
+  gap: 14px;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform var(--snappy-ms) var(--snappy-ease);
+  white-space: nowrap;
+}
+.store:active {
+  transform: scale(0.97);
+}
+.store .badge {
+  width: 44px;
+  height: 44px;
+  transition: transform var(--lively-ms) var(--lively-ease);
+}
+.store .badge svg {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+  transition: transform var(--lively-ms) var(--lively-ease);
+}
+.store:hover .badge {
+  transform: rotate(-45deg);
+}
+.store:hover .badge svg {
+  transform: rotate(45deg);
+}
+.store small {
+  display: block;
+  color: color-mix(in srgb, var(--ground) 74%, var(--text));
+  font-size: 14px;
+}
+.store b {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.shots {
+  display: grid;
+  padding: 0;
+  margin: clamp(56px, 6vw, 88px) 0 0;
+  gap: 40px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+}
+.shots h3 {
+  margin-top: 36px;
+  font-size: 22px;
+}
+.shots p {
+  max-width: 24em;
+  margin-top: 8px;
+  color: var(--muted);
+}
+/* A phone in front of a sail, the shape of every place on the map. */
+.shot {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.shot::before {
+  position: absolute;
+  width: min(100%, 400px);
+  border-radius: 50% 50% 50% 15%;
+  aspect-ratio: 1;
+  background: var(--fill);
+  content: "";
+  transition: transform var(--lively-ms) var(--lively-ease);
+}
+.shot img {
+  position: relative;
+  display: block;
+  width: min(72%, 282px);
+  height: auto;
+  border: 8px solid #050814;
+  border-radius: 44px;
+  background: #050814;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+  transition: transform var(--gentle-ms) var(--gentle-ease);
+}
+.shots li:nth-child(2) * {
+  transition-delay: 90ms;
+}
+.shots li:nth-child(3) * {
+  transition-delay: 180ms;
+}
+.shots li:not(.in) .shot::before {
+  transform: rotate(-45deg) scale(0.6);
+}
+.shots li:not(.in) img {
+  transform: translateY(72px);
+}
+
 /* ---------- The name ---------- */
 
 .name {
@@ -1761,9 +1890,45 @@ footer .languages [aria-pressed="true"] {
 
 /* ---------- Smaller screens ---------- */
 
+@media (max-width: 1179px) {
+  /* The bar keeps what people look for most. */
+  header nav a:is([href="#how"], [href="#progress"]) {
+    display: none;
+  }
+  .offer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 899px) {
   header nav {
     display: none;
+  }
+  /* The phones stand in a row that a finger moves. */
+  .shots {
+    overflow: auto hidden;
+    padding: 0 var(--side);
+    margin-inline: calc(var(--side) * -1);
+    gap: 24px;
+    grid-auto-columns: min(74vw, 340px);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    scroll-padding-inline: var(--side);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .shots li {
+    scroll-snap-align: start;
+  }
+  .shots li:nth-child(n) * {
+    transition-delay: 0s;
+  }
+  /* The next sail already shows at the edge: there is more to see. */
+  .shots li:not(.in) .shot::before {
+    transform: none;
+  }
+  /* It waits above its own text. */
+  .shots li:not(.in) img {
+    transform: translateY(28px);
   }
   /* The bar has room for one language: the other one. */
   header .languages [aria-pressed="true"] {
@@ -1917,6 +2082,10 @@ footer .languages [aria-pressed="true"] {
   header:has(.quick[data-on]) .home {
     overflow: clip;
     width: 24px;
+  }
+  .stores {
+    display: grid;
+    justify-content: start;
   }
   .parts > div {
     grid-template-columns: 16px minmax(0, 1fr);
